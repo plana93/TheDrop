@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android Media Pipeline"
+  short_description: "Build TheDrop media and timeline flows"
+  default_prompt: "Use $build-android-media-pipeline to implement this import, playback, filter, or export change."

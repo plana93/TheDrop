@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/td_ink">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/td_ink"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/backButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Back"
+            android:fontFamily="monospace"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="←"
+            android:textColor="@color/td_paper"
+            android:textSize="20sp"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper"
+            app:strokeWidth="1dp" />
+
+        <!-- Undo/redo (docs/01 "Sessione e attenzione": requisito MVP esplicito, non
+             debito rimandabile — docs/03 Piano v5 I6). Disabilitati (alpha ridotta)
+             quando non c'è nulla da annullare/ripetere. 48dp: legge di Fitts, docs/04
+             — il glifo resta piccolo tramite padding, l'area toccabile no. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/undoButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:contentDescription="Undo"
+            android:fontFamily="monospace"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="↶"
+            android:textColor="@color/td_paper"
+            android:textSize="20sp"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/redoButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="2dp"
+            android:contentDescription="Redo"
+            android:fontFamily="monospace"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="↷"
+            android:textColor="@color/td_paper"
+            android:textSize="20sp"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper"
+            app:strokeWidth="1dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/projectTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="middle"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="THEDROP / PROJECT 001"
+                android:textColor="@color/td_acid"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/sourceMetadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="SOURCE / LOCAL"
+                android:textColor="#99F2F2E9"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/videoButton"
+            android:layout_width="112dp"
+            android:layout_height="48dp"
+            android:fontFamily="monospace"
+            android:text="EXPORT →"
+            android:textColor="@color/td_ink"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/td_acid"
+            app:cornerRadius="0dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/canvasContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="10dp"
+        android:layout_weight="1"
+        android:background="@color/black"
+        android:foreground="@drawable/td_canvas_border">
+
+        <TextureView
+            android:id="@+id/textureView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:adjustViewBounds="true"
+            android:contentDescription="Media preview"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/recordingStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:background="@color/td_signal_red"
+            android:fontFamily="monospace"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:text="REC"
+            android:textColor="@color/td_ink"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/canvasBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:background="#CC070807"
+            android:fontFamily="monospace"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="5dp"
+            android:text="PREVIEW / FLUID"
+            android:textColor="@color/td_paper"
+            android:textSize="9sp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/transportPanel"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/td_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/transportButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="70dp"
+            android:layout_height="44dp"
+            android:fontFamily="monospace"
+            android:minWidth="0dp"
+            android:text="PLAY"
+            android:textColor="@color/td_paper"
+            android:textSize="11sp"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper"
+            app:strokeWidth="1dp" />
+
+        <TextView
+            android:id="@+id/timecodeText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="00:00.00 / 00:05.00"
+            android:textColor="@color/td_paper"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/energyText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="ENERGY 0.30×"
+            android:textColor="@color/td_acid"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/durationButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="64dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="7dp"
+            android:fontFamily="monospace"
+            android:minWidth="0dp"
+            android:text="08S"
+            android:textColor="@color/td_paper"
+            android:textSize="10sp"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper"
+            app:strokeWidth="1dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/editorDetailsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.45"
+        android:background="@color/td_surface"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:text="01 / DROP CURVE"
+                    android:textColor="@color/td_paper"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/expandCurveButton"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:fontFamily="monospace"
+                    android:minWidth="48dp"
+                    android:text="EXPAND ↗"
+                    android:textColor="@color/td_acid"
+                    android:textSize="9sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resetCurveButton"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:fontFamily="monospace"
+                    android:minWidth="48dp"
+                    android:text="RESET"
+                    android:textColor="@color/td_paper"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:orientation="horizontal"
+                android:weightSum="4">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/presetDropButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:minWidth="0dp"
+                    android:text="DROP/01"
+                    android:textColor="@color/td_ink"
+                    android:textSize="9sp"
+                    app:backgroundTint="@color/td_acid"
+                    app:cornerRadius="0dp"
+                    app:strokeColor="@color/td_acid" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/presetBuildButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="5dp"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:minWidth="0dp"
+                    android:text="BUILD"
+                    android:textColor="@color/td_paper"
+                    android:textSize="9sp"
+                    app:cornerRadius="0dp"
+                    app:strokeColor="@color/td_paper" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/presetPulseButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="5dp"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:minWidth="0dp"
+                    android:text="PULSE"
+                    android:textColor="@color/td_paper"
+                    android:textSize="9sp"
+                    app:cornerRadius="0dp"
+                    app:strokeColor="@color/td_paper" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/presetFlatButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:minWidth="0dp"
+                    android:text="FLAT"
+                    android:textColor="@color/td_paper"
+                    android:textSize="9sp"
+                    app:cornerRadius="0dp"
+                    app:strokeColor="@color/td_paper" />
+            </LinearLayout>
+
+            <com.programminghut.pose_detection.ui.DropCurveView
+                android:id="@+id/dropCurveView"
+                android:layout_width="match_parent"
+                android:layout_height="128dp"
+                android:layout_marginTop="6dp"
+                android:contentDescription="Drop Curve editor" />
+
+            <!-- docs/03 I1: la libreria non è più sempre visibile qui — un bottone
+                 apre un pannello dedicato (showEffectLibrary()), stessa cornice
+                 espansa di curva/parametri (expandedEditorDialog(), H3). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openEffectLibraryButton"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:fontFamily="monospace"
+                android:text="02 / EFFECT LIBRARY — TAP TO OPEN"
+                android:textColor="@color/td_acid"
+                android:textSize="11sp"
+                app:cornerRadius="0dp"
+                app:strokeColor="@color/td_acid"
+                app:strokeWidth="1dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="monospace"
+                android:text="03 / LAYERS — TAP FILTER TO EDIT"
+                android:textColor="@color/td_acid"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/rightMenuContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- 48dp touch bounds (docs/04, legge di Fitts). -->
+                    <ImageView
+                        android:id="@+id/layerPrevButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="Layer precedente"
+                        android:padding="13dp"
+                        android:rotation="180"
+                        android:src="@drawable/ic_menu_arrow"
+                        app:tint="@color/td_acid" />
+
+                    <TextView
+                        android:id="@+id/layerPagerIndex"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="LAYER 1 / 1"
+                        android:textColor="@color/td_paper"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/layerNextButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="Layer successivo"
+                        android:padding="13dp"
+                        android:src="@drawable/ic_menu_arrow"
+                        app:tint="@color/td_acid" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layersContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/addLayerButton"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:fontFamily="monospace"
+                        android:minWidth="0dp"
+                        android:text="+ LAYER"
+                        android:textColor="@color/td_acid"
+                        android:textSize="10sp"
+                        app:cornerRadius="0dp"
+                        app:strokeColor="@color/td_acid" />
+
+                    <!-- Entrata esplicita alla vista overview a mazzo (docs/03 Piano v5
+                         J6): riordino, duplica, elimina — mai duplicato nel pager sopra. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/layerOverviewButton"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:fontFamily="monospace"
+                        android:minWidth="0dp"
+                        android:text="≡ OVERVIEW"
+                        android:textColor="@color/td_paper"
+                        android:textSize="10sp"
+                        app:cornerRadius="0dp"
+                        app:strokeColor="@color/td_paper" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/clearAllFiltersButton"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="84dp"
+                        android:layout_height="42dp"
+                        android:fontFamily="monospace"
+                        android:minWidth="0dp"
+                        android:text="CLEAR ALL"
+                        android:textColor="@color/td_signal_red"
+                        android:textSize="9sp"
+                        app:cornerRadius="0dp"
+                        app:strokeColor="@color/td_signal_red" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Compattati fianco a fianco 50/50 (docs/03 Piano v5 J5, punto 9):
+                 il media deve restare protagonista, non due bottoni enormi impilati. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/targetModeButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:fontFamily="monospace"
+                    android:text="TARGET"
+                    android:textSize="11sp"
+                    android:textColor="@color/td_acid"
+                    android:visibility="gone"
+                    app:cornerRadius="0dp"
+                    app:strokeColor="@color/td_acid"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/recordMotionButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:fontFamily="monospace"
+                    android:text="● RECORD"
+                    android:textSize="11sp"
+                    android:textColor="@color/td_signal_red"
+                    android:visibility="gone"
+                    app:cornerRadius="0dp"
+                    app:strokeColor="@color/td_signal_red"
+                    app:strokeWidth="1dp" />
+            </LinearLayout>
+
+            <!-- Barra temporale dedicata durante RECORD MOVEMENT (docs/03 Piano v5 J7,
+                 punto 2 del fondatore): "0s ━━━━━━━ 8s", visibile solo mentre si registra
+                 — non solo il playhead della curva, che può restare fuori vista mentre
+                 il dito è occupato sul canvas. -->
+            <LinearLayout
+                android:id="@+id/recordingTimelineRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/recordingTimelineStart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="0s"
+                    android:textColor="@color/td_signal_red"
+                    android:textSize="9sp" />
+
+                <ProgressBar
+                    android:id="@+id/recordingTimelineBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="8dp"
+                    android:max="1000"
+                    android:progress="0"
+                    android:progressTint="@color/td_signal_red" />
+
+                <TextView
+                    android:id="@+id/recordingTimelineEnd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="8s"
+                    android:textColor="@color/td_signal_red"
+                    android:textSize="9sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/captureButton"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:fontFamily="monospace"
+                android:text="SAVE CURRENT FRAME"
+                android:textColor="@color/td_paper"
+                android:textSize="11sp"
+                app:cornerRadius="0dp"
+                app:strokeColor="@color/td_paper"
+                app:strokeWidth="1dp" />
+
+            <Spinner
+                android:id="@+id/exporterSpinner"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/exportProgressOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F2070807"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="RENDERING / ON DEVICE"
+                android:textColor="@color/td_acid"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/exportProgressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="18dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="@color/td_acid" />
+
+            <TextView
+                android:id="@+id/exportProgressText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="monospace"
+                android:text="PREPARING FRAMES / 00%"
+                android:textColor="@color/td_paper"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cancelExportButton"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="22dp"
+                android:fontFamily="monospace"
+                android:text="CANCEL EXPORT"
+                android:textColor="@color/td_signal_red"
+                app:cornerRadius="0dp"
+                app:strokeColor="@color/td_signal_red" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

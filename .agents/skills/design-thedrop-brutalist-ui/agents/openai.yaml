@@ -1,0 +1,4 @@
+interface:
+  display_name: "TheDrop Brutalist UI"
+  short_description: "Design usable brutalist Android flows"
+  default_prompt: "Use $design-thedrop-brutalist-ui to design or review this TheDrop Android interface."

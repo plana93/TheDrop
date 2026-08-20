@@ -1,0 +1,4 @@
+interface:
+  display_name: "TheDrop Product Guardrails"
+  short_description: "Keep product work aligned to TheDrop"
+  default_prompt: "Use $thedrop-product-guardrails to check this feature against the TheDrop product vision."

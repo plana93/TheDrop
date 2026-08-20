@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout per BottomSheet parametri filtro -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bottom_sheet_background"
+    android:padding="24dp">
+
+    <!-- Handle bar -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@color/td_acid"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Mini-preview dal vivo: stesso apply() del filtro reale su una foto campione.
+         Prima cosa vista aprendo il pannello (docs/04, riconoscimento prima del
+         ricordo) — protagonista, non un dettaglio sotto nome/descrizione (docs/03 I5). -->
+    <com.programminghut.pose_detection.ui.FilterPreviewView
+        android:id="@+id/filterPreview"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:layout_marginBottom="16dp"
+        android:background="@color/td_ink"
+        android:contentDescription="Anteprima filtro" />
+
+    <!-- Icona e titolo filtro. Il testo include il numero d'istanza quando ce n'è
+         più di una dello stesso tipo (docs/03 Piano v5 J4) — "sto modificando
+         QUESTA istanza specifica", non il tipo in generale. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:id="@+id/filterIconLarge"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="16dp"
+            android:contentDescription="Filter icon" />
+
+        <TextView
+            android:id="@+id/filterName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Filter Name"
+            android:fontFamily="sans"
+            android:scaleY="1.08"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textAllCaps="true"
+            android:textColor="@color/td_paper" />
+    </LinearLayout>
+
+    <!-- Descrizione filtro -->
+    <TextView
+        android:id="@+id/filterDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Filter description goes here..."
+        android:textSize="14sp"
+        android:fontFamily="monospace"
+        android:textColor="#D9F2F2E9"
+        android:layout_marginBottom="16dp"
+        android:lineSpacingMultiplier="1.2" />
+
+    <!-- Curva propria del filtro, sola lettura (docs/03 Piano v5 J4): mostra come
+         varia nel tempo — "questo filtro sta variando così" — senza poterla
+         trascinare da qui. Tap (l'overlay trasparente sopra) apre l'editor a piena
+         precisione, lo stesso di I2/I3, mai una variante ridotta. -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ENERGY CURVE / TAP TO EXPAND"
+        android:textColor="@color/td_acid"
+        android:textSize="10sp"
+        android:fontFamily="monospace"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_marginBottom="16dp">
+
+        <com.programminghut.pose_detection.ui.DropCurveView
+            android:id="@+id/filterCurvePreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Curva del filtro" />
+
+        <View
+            android:id="@+id/filterCurveTapOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true" />
+    </FrameLayout>
+
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/td_paper"
+        android:layout_marginBottom="16dp" />
+
+    <!-- ScrollView per parametri dinamici -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:scrollbars="vertical"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/parametersContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <!-- Buttons: RESET ripristina i parametri, REMOVE elimina l'istanza dal
+         progetto, CLOSE chiude senza modificare nulla (docs/03 Piano v5 J4). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp"
+        android:gravity="center">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/resetButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:text="RESET"
+            android:fontFamily="monospace"
+            android:textSize="11sp"
+            android:textColor="@color/td_paper"
+            app:backgroundTint="@color/td_ink"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/removeButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="6dp"
+            android:text="REMOVE"
+            android:fontFamily="monospace"
+            android:textSize="11sp"
+            android:textColor="@color/td_signal_red"
+            app:backgroundTint="@color/td_ink"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_signal_red"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/closeButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="← BACK"
+            android:fontFamily="monospace"
+            android:textSize="11sp"
+            app:backgroundTint="@color/td_acid"
+            android:textColor="@color/td_ink"
+            app:cornerRadius="0dp" />
+    </LinearLayout>
+
+</LinearLayout>

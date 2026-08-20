@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.Pose_detection" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/td_acid</item>
+        <item name="colorPrimaryVariant">@color/td_acid</item>
+        <item name="colorOnPrimary">@color/td_ink</item>
+        <item name="colorSecondary">@color/td_paper</item>
+        <item name="colorSecondaryVariant">@color/td_paper</item>
+        <item name="colorOnSecondary">@color/td_ink</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/td_ink</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@color/td_ink</item>
+    </style>
+</resources>

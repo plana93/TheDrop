@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="158dp"
+    android:layout_height="56dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/bg_active_filter_item"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="9dp">
+
+    <TextView
+        android:id="@+id/orderNumber"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:gravity="center"
+        android:fontFamily="monospace"
+        android:text="01"
+        android:textColor="@color/td_ink"
+        android:textSize="9sp"
+        android:textStyle="bold" />
+
+    <!-- Mini-preview dal vivo al posto di un'icona statica (docs/03 I5): distingue
+         a colpo d'occhio due card dello stesso tipo di filtro con parametri diversi. -->
+    <com.programminghut.pose_detection.ui.FilterPreviewView
+        android:id="@+id/filterCardPreview"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="5dp"
+        android:background="@color/td_ink"
+        android:contentDescription="Anteprima filtro attivo" />
+
+    <TextView
+        android:id="@+id/filterName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:maxLines="2"
+        android:text="EFFECT"
+        android:textAllCaps="true"
+        android:textColor="@color/td_ink"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <!-- docs/03 Piano v7 K3: tap indipendente dal tap sulla card (che seleziona il
+         filtro, docs/03 H3) — un occhio, alpha piena quando visibile in anteprima,
+         ridotta quando spento. Zona di tocco allargata (28dp) oltre l'icona (18dp)
+         per restare comoda su una card già stretta. -->
+    <ImageView
+        android:id="@+id/previewVisibilityToggle"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="2dp"
+        android:padding="5dp"
+        android:src="@drawable/ic_visibility_toggle"
+        android:contentDescription="Visibile in anteprima" />
+</LinearLayout>

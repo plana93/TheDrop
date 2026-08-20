@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="172dp"
+    android:layout_height="72dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/td_filter_tile"
+    android:padding="9dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/filterIcon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Filter icon"
+            android:scaleType="fitCenter"
+            app:tint="@color/td_paper" />
+
+        <TextView
+            android:id="@+id/filterName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="2"
+            android:text="EFFECT"
+            android:textAllCaps="true"
+            android:textColor="@color/td_paper"
+            android:textSize="9.5sp"
+            android:lineSpacingExtra="-1sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Contatore istanze attive (docs/03 Piano v5 I4): un tipo può avere più
+         istanze indipendenti attive insieme, un pallino booleano non basta più. -->
+    <TextView
+        android:id="@+id/activeIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:background="@color/td_acid"
+        android:fontFamily="monospace"
+        android:minWidth="18dp"
+        android:gravity="center"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="1dp"
+        android:text="×1"
+        android:textColor="@color/td_ink"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</FrameLayout>

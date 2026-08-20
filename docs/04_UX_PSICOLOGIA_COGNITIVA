@@ -1,0 +1,120 @@
+# TheDrop — psicologia cognitiva e leggi dell'UX
+
+Questo documento non è un manuale di UX generico: è un filtro. Ogni principio
+qui dentro esiste perché ha già cambiato o sta per cambiare una decisione
+concreta in TheDrop — soprattutto nel redesign gestuale di `docs/02`/`docs/03`
+(Piano v4). Quando una scelta di interazione è ambigua, si verifica qui prima
+di procedere a intuito.
+
+## Le tre leggi che vincolano ogni bottone e ogni scelta
+
+**Legge di Fitts** — il tempo per raggiungere un target dipende dalla sua
+distanza e dalla sua dimensione. Su mobile lo standard è un target minimo di
+**48×48dp** (Material Design); sotto quella soglia il tocco diventa
+impreciso, specialmente col pollice e in movimento (l'uso previsto di
+TheDrop: mentre si registra un movimento, mentre si tiene il telefono con una
+mano). Non è un dettaglio estetico, è una soglia con conseguenze misurabili.
+
+**Legge di Hick** — il tempo di decisione cresce (logaritmicamente) col
+numero di opzioni visibili in quel momento. È la giustificazione tecnica
+dietro "Potenza progressiva" (`docs/01`): non è solo pulizia visiva, è
+riduzione diretta del tempo di decisione. Ogni volta che una schermata mostra
+più di ~5-7 azioni contemporanee, si sta pagando un costo cognitivo reale.
+
+**Legge di Miller** — la memoria di lavoro tiene comodamente 7±2 elementi.
+Rilevante per: quanti layer sono comodamente gestibili prima che l'overview a
+mazzo (`docs/03` H2) diventi necessaria piuttosto che opzionale; quante
+categorie ha la libreria effetti (oggi 6 + ALL, dentro il range); quanti
+parametri mostra un pannello filtro espanso prima che serva raggrupparli.
+
+## Direct manipulation (Shneiderman, 1982): il framework che il redesign v4 sta già seguendo
+
+Il fondatore ha descritto il redesign v4 come "gestuale, fisico, diretto,
+performativo" senza nominarlo — è esattamente la teoria della **manipolazione
+diretta** di Shneiderman, tre principi:
+
+1. **Rappresentazione continua dell'oggetto di interesse.** Il filtro, il
+   layer, la curva devono essere sempre visibili come oggetti reali sullo
+   schermo, mai solo un nome in una lista che rimanda altrove. È il motivo
+   per cui la mini-preview dal vivo (`FilterPreviewView`) vale più di
+   un'icona statica, e perché i layer si vedono come card fisiche invece che
+   righe di testo.
+2. **Azioni fisiche invece di sintassi complessa.** Drag, swipe, pressione
+   prolungata invece di menu annidati o comandi da digitare. Ogni volta che
+   un'azione richiede "apri il menu → scegli la voce → conferma" invece di
+   "tocca e trascina l'oggetto stesso", si sta rompendo questo principio.
+3. **Operazioni rapide, incrementali, reversibili, con impatto visibile
+   subito.** Il trascinamento di un punto della Drop Curve che si vede
+   muoversi in tempo reale rispetta questo principio. Un punto debole reale:
+   **non esiste ancora un undo esplicito** da nessuna parte (rimuovere un
+   filtro, eliminare un layer, sono azioni immediate e non reversibili se non
+   rifacendole a mano). "Reversibile" è un terzo del principio, non un
+   optional — da tenere in conto quando si disegna `CLEAR ALL`/`Elimina layer`.
+
+## Gesture: mai senza un equivalente visibile
+
+Dato misurabile: i menu nascosti riducono il completamento dei task del 21%
+(Nielsen Norman Group). Le gesture sono più veloci ma meno scopribili delle
+loro controparti visibili — la raccomandazione diretta di NN/g è: usare le
+gesture per velocizzare l'esperienza di chi già sa come funziona l'app, ma
+**fornire sempre un backup visibile** per chi non lo sa ancora.
+
+Questo è già codificato nel principio guida di `docs/02` ("le gesture
+velocizzano, non rendono misterioso") — questa sezione ne è la fonte. Regola
+pratica per ogni nuova gesture nel redesign v4: se aggiungo uno swipe per fare
+X, X deve avere anche un modo scopribile di essere fatto (un bottone, una
+freccia, un'etichetta) — non come ripiego per casi limite, come requisito
+della stessa priorità della gesture stessa. Il pager dei layer (`docs/03` H2)
+segue già questa regola: swipe orizzontale *e* frecce ‹ › visibili fanno
+esattamente la stessa cosa.
+
+## Gestalt: prossimità e destino comune
+
+**Prossimità**: elementi vicini si percepiscono come un gruppo, prima di
+qualunque etichetta. È perché il mini-stack filtri di un layer deve stare
+visivamente attaccato al nome/curva di quel layer, non separato da spazio
+uguale a quello che separa due layer diversi — lo spazio stesso comunica
+gerarchia, prima del testo.
+
+**Destino comune**: elementi che si muovono insieme si percepiscono come
+collegati. Rilevante per l'overview a mazzo dei layer (`docs/03` H2): se le
+card si muovono in blocco durante uno swipe di navigazione ma il riordino
+(drag di una singola card) le muove una alla volta, la differenza di
+movimento comunica da sola quale gesture sta succedendo — senza bisogno di
+spiegarlo a parole.
+
+## Progressive disclosure e riconoscimento vs. memoria
+
+Rivelare solo ciò che serve in quel momento riduce carico cognitivo e clutter
+— non una novità per TheDrop (`docs/01`, "Potenza progressiva"), ma con una
+precisazione utile: il riconoscimento è più economico del ricordo. Un'icona
+sola, senza etichetta testuale né stato visivo di cosa fa, chiede all'utente
+di *ricordare* cosa significa; un'icona con un'etichetta o uno stato
+visibile (es. la curva compatta di un layer già mostra la sua forma, non
+richiede di aprirla per sapere se è piatta o a picco) chiede solo di
+*riconoscere*. Vale come check per ogni nuovo controllo icona-solo introdotto
+nel redesign v4.
+
+## Applicazione immediata: audit di ciò che è già stato costruito
+
+Passando H2 (pager layer, appena costruito) attraverso queste leggi:
+
+- **Violazione Fitts trovata e corretta (18 agosto 2026)**: `layerPrevButton`,
+  `layerNextButton`, `layerExpandButton`, `layerMoveUpButton`,
+  `layerMoveDownButton` erano tutti 30×30dp — sotto i 48dp minimi, esattamente
+  il pattern di violazione citato più spesso ("desktop-first pushed to
+  mobile with target piccoli"). Corretto in `item_active_layer.xml` e nel
+  layout del pager.
+- **Discoverability rispettata**: lo swipe per cambiare layer ha già le
+  frecce ‹ › come backup visibile fin dalla prima versione — non serve una
+  correzione, ma vale la pena documentare *perché* era la scelta giusta fin
+  dall'inizio, non solo istinto.
+- **Direct manipulation, punto debole aperto → chiuso come decisione (18
+  agosto 2026)**: nessun undo esplicito su azioni distruttive (elimina layer,
+  elimina filtro, clear all) era segnalato qui come debito. Il fondatore l'ha
+  elevato a requisito MVP esplicito (`docs/01` "Sessione e attenzione",
+  `docs/03` I6): una performance o una registrazione di movimento devono
+  poter essere rifatte senza conseguenze — "reversibile" resta un terzo del
+  principio di Shneiderman, non un optional. Pianificato dopo I4 per costo
+  reale (economico sopra `EditProject` immutabile, costoso sopra lo stato
+  mutabile di oggi), non per bassa priorità.

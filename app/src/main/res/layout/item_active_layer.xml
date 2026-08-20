@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@color/td_surface"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/layerName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="LAYER 01"
+            android:textAllCaps="true"
+            android:textColor="@color/td_paper"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <!-- Il riordino si fa solo dall'overview a mazzo (docs/03 Piano v5 J6) — prima
+             c'erano frecce su/giù qui E frecce sinistra/destra per la navigazione,
+             concettualmente la stessa azione duplicata in due posti (punto 7 del
+             fondatore). 48dp touch bounds (docs/04, legge di Fitts). -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/layerDeleteButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:fontFamily="monospace"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="×"
+            android:textColor="@color/td_signal_red"
+            android:textSize="16sp"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_signal_red" />
+    </LinearLayout>
+
+    <!-- Il layer è un contenitore d'ordine, senza curva propria (docs/03 Piano v5 I3):
+         la curva vive sul singolo filtro, raggiungibile da "ENERGY CURVE" nei suoi
+         parametri (long-press sulla card qui sotto). -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/layerFiltersRecycler"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="6dp"
+        android:clipToPadding="false"
+        android:scrollbars="horizontal" />
+</LinearLayout>

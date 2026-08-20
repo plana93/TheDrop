@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Android Export"
+  short_description: "Validate exported Android media files"
+  default_prompt: "Use $verify-android-export to test whether TheDrop exports valid and faithful media."

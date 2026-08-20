@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew testDebugUnitTest -q)",
+      "Bash(adb shell *)",
+      "Bash(./gradlew compileDebugKotlin -q)",
+      "Bash(./gradlew assembleDebug -q)",
+      "Bash(adb install *)",
+      "Bash(./gradlew connectedDebugAndroidTest -q)",
+      "Bash(./gradlew compileDebugAndroidTestKotlin -q)",
+      "Bash(adb logcat *)",
+      "Bash(./gradlew compileDebugUnitTestKotlin compileDebugAndroidTestKotlin -q)"
+    ]
+  }
+}

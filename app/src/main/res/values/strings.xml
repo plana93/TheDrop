@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">TheDrop</string>
+    <string name="title_activity_camera_selection">CameraSelectionActivity</string>
+    <string-array name="exporter_options">
+        <item>Processed (MediaRecorder)</item>
+    </string-array>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- docs/03 H3: state_selected marks the TARGET-mode filter (tap on the stack to pick it). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/td_acid" />
+            <stroke
+                android:width="3dp"
+                android:color="@color/td_signal_red" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/td_acid" />
+        </shape>
+    </item>
+</selector>

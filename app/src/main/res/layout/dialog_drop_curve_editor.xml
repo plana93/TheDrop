@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/td_ink"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:id="@+id/curveEditorTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans"
+        android:scaleY="1.12"
+        android:text="DROP\nCURVE"
+        android:textColor="@color/td_paper"
+        android:textSize="44sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/curveEditorStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="monospace"
+        android:text="DRAG POINTS / DOUBLE TAP TO ADD / 0–6×"
+        android:textColor="@color/td_acid"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <com.programminghut.pose_detection.ui.DropCurveView
+        android:id="@+id/expandedDropCurveView"
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:layout_marginTop="14dp"
+        android:contentDescription="Expanded Drop Curve editor" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addCurvePointButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="+ POINT"
+            android:textColor="@color/td_acid"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_acid" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/deleteCurvePointButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginHorizontal="5dp"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:fontFamily="monospace"
+            android:text="DELETE"
+            android:textColor="@color/td_signal_red"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_signal_red" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/resetExpandedCurveButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="RESET"
+            android:textColor="@color/td_paper"
+            app:cornerRadius="0dp"
+            app:strokeColor="@color/td_paper" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/closeCurveEditorButton"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:fontFamily="monospace"
+        android:text="← BACK"
+        android:textColor="@color/td_ink"
+        android:textStyle="bold"
+        app:backgroundTint="@color/td_acid"
+        app:cornerRadius="0dp" />
+</LinearLayout>
