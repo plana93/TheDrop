@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TheDrop is an Android app for audiovisual creation on device: layer-based filters, a hand-drawn energy curve, ROI-scoped on-device pose detection, and recorded motion.">
+<title>TheDrop — audiovisual creation, on device</title>
+<style>
+  :root {
+    --ink: #070807;
+    --surface: #121411;
+    --paper: #f2f2e9;
+    --paper-dim: #a8a89f;
+    --acid: #9dff00;
+    --signal: #ff4f3d;
+
+    --font-display: -apple-system, "Helvetica Neue", "Arial Black", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --font-body: -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    position: relative; /* .grid-bg's containing block — without this it only
+      covers one viewport-height at the top of the page, not the full document */
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--acid); color: var(--ink); }
+
+  a { color: inherit; }
+
+  .mono {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  /* ---------- exposed grid, runs the full page ---------- */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .grid-bg div { border-left: 1px solid rgba(242, 242, 233, 0.08); }
+  .grid-bg div:first-child { border-left: none; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: relative;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 20px;
+    padding: 10px 12px;
+    border: 1px solid var(--paper);
+    font-size: 11px;
+  }
+  nav .brand { color: var(--acid); }
+  nav a.gh {
+    text-decoration: none;
+    color: var(--paper);
+    border: 1px solid var(--paper-dim);
+    padding: 6px 10px;
+    transition: background 0.15s var(--ease, ease), color 0.15s ease;
+  }
+  nav a.gh:hover { background: var(--paper); color: var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 20px 48px;
+    overflow: hidden;
+  }
+
+  .hero-word {
+    position: absolute;
+    inset-inline: 0;
+    top: 6%;
+    z-index: 2;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(3.6rem, 15vw, 11rem);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+    opacity: 0.9;
+    animation: drift 46s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes drift {
+    0% { transform: translateX(-2.5%); }
+    50% { transform: translateX(2.5%); }
+    100% { transform: translateX(-2.5%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-word { animation: none; }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    margin-top: 12vh;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    color: var(--acid);
+  }
+
+  .device-frame {
+    position: relative;
+    border: 2px solid var(--paper);
+    background: var(--surface);
+    box-shadow: 14px 14px 0 0 var(--acid);
+    padding: 6px;
+    max-width: 300px;
+  }
+  .device-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .tagline-bar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 40px;
+    padding: 14px 16px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .tagline-bar .claim {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--acid);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    padding: 10px 16px;
+    box-shadow: 4px 4px 0 0 var(--ink);
+    transition: transform 0.12s ease;
+  }
+  .cta:hover { transform: translate(-2px, -2px); }
+
+  /* ---------- sections ---------- */
+  section { position: relative; z-index: 4; padding: 0 20px; }
+  .section-pad { padding-block: clamp(4rem, 9vw, 6.5rem); }
+
+  .section-label {
+    font-size: 11px;
+    color: var(--paper-dim);
+    margin-bottom: 24px;
+  }
+  .section-label b { color: var(--acid); }
+
+  /* ---------- feature spec sheet ---------- */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    border-top: 1px solid var(--paper-dim);
+    border-left: 1px solid var(--paper-dim);
+  }
+  .spec {
+    border-right: 1px solid var(--paper-dim);
+    border-bottom: 1px solid var(--paper-dim);
+    padding: 22px 18px;
+  }
+  .spec .code {
+    font-size: 10px;
+    color: var(--acid);
+    margin-bottom: 14px;
+  }
+  .spec h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.15rem;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .spec p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--paper-dim);
+    margin: 0;
+    max-width: 42ch;
+  }
+
+  /* ---------- mode-shift poster ---------- */
+  .mode-shift {
+    position: relative;
+    padding-block: clamp(4rem, 12vw, 8rem);
+    text-align: center;
+    overflow: hidden;
+  }
+  .mode-shift .route {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--paper-dim);
+    margin-bottom: 18px;
+  }
+  .mode-shift .words {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(3rem, 12vw, 8rem);
+    letter-spacing: -0.03em;
+    line-height: 0.86;
+  }
+  .mode-shift .touch { color: var(--paper); }
+  .mode-shift .amp { color: var(--signal); margin: 0 0.12em; font-size: 0.7em; }
+  .mode-shift .drop-word { color: var(--acid); transform: scaleY(1.28); display: inline-block; }
+
+  /* ---------- status readout ---------- */
+  .readout {
+    border: 1px solid var(--paper-dim);
+    padding: 22px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px 24px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .readout .k { color: var(--paper-dim); display: block; font-size: 10px; margin-bottom: 4px; }
+  .readout .v { color: var(--paper); }
+  .readout .v.on { color: var(--acid); }
+
+  /* ---------- closing bar ---------- */
+  .closing {
+    position: relative;
+    z-index: 4;
+    background: var(--acid);
+    color: var(--ink);
+    padding: clamp(2.5rem, 7vw, 4rem) 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .closing .big {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.6rem, 4.4vw, 2.6rem);
+    letter-spacing: -0.02em;
+  }
+  .closing a.repo {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 2px;
+  }
+
+  footer {
+    position: relative;
+    z-index: 4;
+    padding: 18px 20px 28px;
+    font-size: 11px;
+    color: var(--paper-dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 620px) {
+    .hero { min-height: 86vh; }
+    .device-frame { max-width: 220px; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"><div></div><div></div><div></div></div>
+
+<nav>
+  <span class="brand mono">THEDROP / 00</span>
+  <a class="gh mono" href="https://github.com/plana93/TheDrop">GITHUB ↗</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-word" aria-hidden="true">THEDROP</div>
+  <div class="hero-inner">
+    <span class="eyebrow mono">AUDIOVISUAL CREATION / ON DEVICE — ANDROID</span>
+    <div class="device-frame">
+      <img src="hero-screenshot.jpg" alt="TheDrop home screen: IMPORT, with the tagline Turn a moment into a drop." />
+    </div>
+  </div>
+  <div class="tagline-bar">
+    <span class="claim">TURN A MOMENT INTO A DROP.</span>
+    <a class="cta" href="https://github.com/plana93/TheDrop">SOURCE →</a>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="section-label mono">01 — WHAT IT DOES <b>· NOT A CLOUD APP</b></div>
+  <div class="specs">
+    <div class="spec">
+      <div class="code mono">LAYER / EDITOR</div>
+      <h3>Layers, stacked</h3>
+      <p>Multiple layers, each an ordered filter chain. The same filter type can appear more than once — each instance keeps its own parameters, curve, and position.</p>
+    </div>
+    <div class="spec">
+      <div class="code mono">DROP / CURVE</div>
+      <h3>Hand-drawn energy</h3>
+      <p>A curve you draw by hand drives how intensely every filter behaves over time — one master curve, one more per filter instance, identical in preview and export.</p>
+    </div>
+    <div class="spec">
+      <div class="code mono">ROI / POSE</div>
+      <h3>Pose, per region</h3>
+      <p>On-device MoveNet detects human pose inside a chosen region of the frame, not the whole image — two instances with different regions track two different people independently.</p>
+    </div>
+    <div class="spec">
+      <div class="code mono">RECORDED / MOTION</div>
+      <h3>Performed, not just set</h3>
+      <p>Drag a filter across the canvas while recording and it replays that exact performance on playback and export, on the same clock as everything else.</p>
+    </div>
+    <div class="spec">
+      <div class="code mono">FILTER / LIBRARY</div>
+      <h3>One architecture, many effects</h3>
+      <p>Pose-driven, classic color grading, generative distortion, animatable text — all instance → parameters → curve → layer, not one-off code paths.</p>
+    </div>
+    <div class="spec">
+      <div class="code mono">TOUCH / HOME</div>
+      <h3>Water, not chrome</h3>
+      <p>The home screen drifts at rest and ripples under your finger — a real AGSL displacement shader, not a decorative gradient.</p>
+    </div>
+  </div>
+</section>
+
+<section class="mode-shift">
+  <span class="route mono">gesture → filter → performance</span>
+  <span class="words">
+    <span class="touch">TOUCH</span><span class="amp">&amp;</span><span class="drop-word">DROP</span>
+  </span>
+</section>
+
+<section class="section-pad">
+  <div class="section-label mono">02 — STACK</div>
+  <div class="readout">
+    <div><span class="k">LANGUAGE</span><span class="v">Kotlin</span></div>
+    <div><span class="k">UI</span><span class="v">Jetpack Compose + Views/Canvas</span></div>
+    <div><span class="k">POSE MODEL</span><span class="v">TFLite · MoveNet Lightning</span></div>
+    <div><span class="k">HOME SHADER</span><span class="v">AGSL RuntimeShader</span></div>
+    <div><span class="k">MIN SDK</span><span class="v">24</span></div>
+    <div><span class="k">NETWORK CALLS</span><span class="v on">ZERO</span></div>
+  </div>
+</section>
+
+<section class="closing">
+  <span class="big">READ THE SOURCE.</span>
+  <a class="repo" href="https://github.com/plana93/TheDrop">github.com/plana93/TheDrop →</a>
+</section>
+
+<footer class="mono">
+  <span>PLANA93</span>
+  <span>THEDROP — 2026</span>
+</footer>
+</body>
+</html>
